@@ -130,28 +130,29 @@
     '.glass.plain{background:var(--ha-card-background,var(--card-background-color));-webkit-backdrop-filter:none;backdrop-filter:none;' +
     '  border:1px solid var(--divider-color,rgba(255,255,255,.12));box-shadow:var(--ha-card-box-shadow,none);color:var(--primary-text-color)}' +
     '.glass.plain::before{display:none}' +
-    '.pc{display:flex;flex-direction:column;height:100%;min-height:260px;padding:0}' +
-    '.hd{flex:0 0 32%;display:flex;align-items:center;gap:14px;padding:18px 20px 12px;cursor:pointer}' +
-    '.orb{--ic:26px;width:52px;height:52px;border-radius:18px;flex:none;display:flex;align-items:center;justify-content:center;color:rgba(var(--cf-text),.7);' +
+    '.pc{display:flex;flex-direction:column;height:100%;min-height:0;padding:0}' +
+    '.open .pc{height:auto}' +
+    '.hd{flex:0 0 32%;display:flex;align-items:center;gap:12px;padding:11px 16px 7px;cursor:pointer}' +
+    '.orb{--ic:22px;width:38px;height:38px;border-radius:14px;flex:none;display:flex;align-items:center;justify-content:center;color:rgba(var(--cf-text),.7);' +
     '  background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.13);transition:all .35s}' +
     '.orb.on{color:rgb(var(--a));background:radial-gradient(circle at 50% 30%,rgba(var(--a),.42),rgba(var(--a),.1) 72%);border-color:rgba(var(--a),.55);box-shadow:0 0 30px rgba(var(--a),.35)}' +
     '.hd .tx{flex:1;min-width:0}.hd .t{font-size:19px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}' +
-    '.hd .s{font-size:13px;opacity:.6;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}' +
-    '.chev{--ic:20px;width:38px;height:38px;border-radius:14px;flex:none;display:flex;align-items:center;justify-content:center;' +
+    '.hd .s{font-size:12px;opacity:.6;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}' +
+    '.chev{--ic:17px;width:34px;height:34px;border-radius:12px;flex:none;display:flex;align-items:center;justify-content:center;' +
     '  color:rgba(var(--cf-text),.65);background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);transition:all .3s}' +
     '.chev:hover{color:rgb(var(--cf-text))}' +
     '.chev ha-icon{transition:transform .35s}' +
     '.open .chev ha-icon{transform:rotate(180deg)}' +
-    '.main{flex:1 1 auto;display:flex;padding:0 20px 18px}' +
-    '.tgl{--ic:34px;flex:1;display:flex;align-items:center;justify-content:center;gap:14px;border-radius:24px;font-size:22px;font-weight:500;letter-spacing:.02em;' +
+    '.main{flex:1 1 auto;display:flex;padding:0 16px 14px}' +
+    '.tgl{--ic:28px;flex:1;display:flex;align-items:center;justify-content:center;gap:12px;border-radius:20px;font-size:20px;font-weight:500;letter-spacing:.02em;' +
     '  background:linear-gradient(160deg,rgba(255,255,255,.12),rgba(255,255,255,.035));border:1px solid rgba(255,255,255,.14);' +
     '  box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 12px 28px rgba(0,0,0,.35);transition:all .3s;cursor:pointer}' +
     '.tgl:active{transform:scale(.97)}' +
     '.tgl.on{background:linear-gradient(160deg,rgba(var(--a),.5),rgba(var(--a),.18));border-color:rgba(var(--a),.75);' +
     '  box-shadow:0 0 34px rgba(var(--a),.4),inset 0 1px 0 rgba(255,255,255,.25);color:#fff}' +
-    '.body{max-height:0;overflow:hidden;opacity:0;margin:0 20px;padding:0;transition:max-height .5s cubic-bezier(.3,.9,.3,1),opacity .35s,margin-top .45s}' +
-    '.open .body{margin-top:6px}' +
-    '.body .inner{padding:18px 0 20px}' +
+    '.body{max-height:0;overflow:hidden;opacity:0;margin:0 16px;padding:0;transition:max-height .5s cubic-bezier(.3,.9,.3,1),opacity .35s,margin-top .45s}' +
+    '.open .body{margin-top:2px}' +
+    '.body .inner{padding:12px 0 18px}' +
     '.trk{position:relative;height:46px;border-radius:18px;border:1px solid rgba(255,255,255,.16);box-shadow:inset 0 2px 8px rgba(0,0,0,.35);cursor:ew-resize;overflow:hidden}' +
     '.trk .thumb{position:absolute;top:50%;left:50%;width:38px;height:38px;margin:-19px 0 0 -19px;border-radius:50%;' +
     '  background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.5),0 0 0 3px rgba(255,255,255,.25)}' +
