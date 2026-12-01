@@ -117,10 +117,10 @@
   /* stylesheet */
 
   var CSS =
-    ':host{display:block}*{box-sizing:border-box}' +
+    ':host{display:block;height:100%}*{box-sizing:border-box}' +
     'button{font:inherit;color:inherit;border:0;background:none;padding:0;margin:0;cursor:pointer;outline:none;-webkit-tap-highlight-color:transparent}' +
     'ha-icon{display:inline-flex;align-items:center;justify-content:center;--mdc-icon-size:var(--ic,24px);width:var(--ic,24px);height:var(--ic,24px);flex:none}' +
-    '.glass{position:relative;isolation:isolate;border-radius:var(--cf-radius,28px);color:rgb(var(--cf-text,238,244,255));font-family:var(--cf-font);' +
+    '.glass{position:relative;isolation:isolate;height:100%;box-sizing:border-box;border-radius:var(--cf-radius,28px);color:rgb(var(--cf-text,238,244,255));font-family:var(--cf-font);' +
     '  background:linear-gradient(155deg,rgba(255,255,255,.13) 0%,rgba(255,255,255,.05) 34%,rgba(255,255,255,.02) 60%,rgba(255,255,255,.085) 100%);' +
     '  -webkit-backdrop-filter:blur(30px) saturate(180%);backdrop-filter:blur(30px) saturate(180%);border:1px solid rgba(255,255,255,.15);' +
     '  box-shadow:inset 0 1px 0 rgba(255,255,255,.32),inset 0 -1px 0 rgba(255,255,255,.05),0 24px 64px rgba(0,0,0,.45);' +
