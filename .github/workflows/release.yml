@@ -1,0 +1,43 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Create GitHub release
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: JavaScript syntax
+        run: node --check dist/glass-light-card.js
+
+      - name: Smoke test
+        run: node test/smoke.js
+
+      - name: HACS validation
+        uses: hacs/action@main
+        with:
+          category: plugin
+
+      - name: GitHub release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/glass-light-card.js
+            LICENSE
+          body: |
+            Install via HACS (recommended) — see the [README](README.md#install).
+            For a manual install download `glass-light-card.js` into `config/www/`.
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

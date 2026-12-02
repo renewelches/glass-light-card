@@ -1,5 +1,7 @@
 # Glass Light Card
 
+[![Validate](https://github.com/renewelches/glass-light-card/actions/workflows/validate.yml/badge.svg)](https://github.com/renewelches/glass-light-card/actions/workflows/validate.yml) [![Release](https://github.com/renewelches/glass-light-card/actions/workflows/release.yml/badge.svg)](https://github.com/renewelches/glass-light-card/actions/workflows/release.yml)
+
 A compact liquid-glass light card for Home Assistant, in the same style as the
 [Glass Clock Weather Card](https://github.com/ironblaster/glass-clock-weather-card)
 and the [Glass Calendar Card](https://github.com/renewelches/glass-calendar-card).
