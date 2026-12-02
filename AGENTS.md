@@ -72,14 +72,15 @@ If any fails, fix the code before committing. Do not add `--no-verify` or bypass
 
 ## Releases
 
-Releases are fully automated and tag-driven:
+Releases are **tag-driven**, not manual, and only the maintainer makes them:
 
-1. Merge work to `main`.
-2. Tag with semver and push: `git tag v1.0.3 && git push origin v1.0.3`.
-3. `.github/workflows/release.yml` validates and publishes the GitHub release with `dist/glass-light-card.js` + `LICENSE` attached.
-4. HACS discovers the new release from the tag automatically.
+1. Merge the work through a pull request. Versions exist only in tags; do not add a version
+   number to `dist/`.
+2. After the merge, the maintainer pushes the tag: `git tag vX.Y.Z && git push origin vX.Y.Z`.
+3. The `Release` workflow runs the checks (syntax, smoke test, HACS validation) and publishes a
+   GitHub release with `dist/glass-light-card.js` + `LICENSE`. HACS picks up the new tag.
 
-Never create a GitHub release manually — always push a `v*.*.*` tag.
+`main` is release-ready at all times.
 
 ## Testing changes
 
@@ -112,10 +113,6 @@ The card optionally loads a Google Font (`fonts.googleapis.com`, which uses `fon
 node --check dist/glass-light-card.js
 node test/smoke.js
 node scripts/external-urls.mjs
-
-# Release
-git tag v1.0.3
-git push origin v1.0.3
 ```
 
 When in doubt, mirror the conventions of the sibling project `renewelches/glass-calendar-card`.
