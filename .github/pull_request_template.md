@@ -5,10 +5,10 @@
 ## Checklist
 
 - [ ] `node --check dist/glass-light-card.js` passes
-- [ ] `node test/smoke.js` passes (or the test is updated if behavior intentionally changed)
+- [ ] `node test/smoke.js` passes (updated if behavior intentionally changed)
 - [ ] `node scripts/external-urls.mjs` passes
-- [ ] All checks are green: HACS validation, JavaScript syntax, Smoke test, Third-party URL scan, CodeQL
 - [ ] `README.md` / `hacs.json` updated if the card's config or metadata changed
+- [ ] No new dependencies, build step or external resources
 
 ## How was this tested?
 

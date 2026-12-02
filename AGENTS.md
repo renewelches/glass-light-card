@@ -20,9 +20,9 @@ This file tells coding agents (including the one that wrote it) how to work safe
 
 ## Code style
 
-- Plain browser JavaScript in a single file, loaded as-is: no build step, no dependencies, no imports.
-- Use `var` and function expressions. `class ... extends HTMLElement` is used for custom elements. Do not use `let`, `const`, arrow functions or template literals in `dist/`.
-- Escape everything that goes into `innerHTML` with the `esc()` helper.
+Plain browser JavaScript that runs without transpiling: ES2015 `class` for the
+custom elements, `var` and `function` everywhere else. No `let`/`const`, arrow
+functions or imports. Escape everything that goes into `innerHTML` (use `esc()`).
 
 ## What never to do
 
@@ -51,13 +51,24 @@ If any fails, fix the code before committing. Do not add `--no-verify` or bypass
 - Include the version in parentheses only when the commit itself is the release bump reason, e.g. `Fill grid slot in collapsed state (v1.0.2)`.
 - One logical change per commit.
 
+## CI
+
+- `Validate`: HACS validation, JavaScript syntax, Smoke test.
+- `Security`: Third-party URL scan, CodeQL.
+- `Release`: tag-triggered checks and publish.
+- Actions are pinned to full commit SHAs with a version comment; Dependabot updates them weekly.
+  All workflows use the same Node LTS version.
+
+## Git workflow
+
+- Never push to `main`. Work on a branch and open a pull request.
+- Agents never merge, tag or release; the maintainer does.
+
 ## Pull requests
 
 - Branch from `main`, one PR per change.
 - Fill in `.github/pull_request_template.md`.
-- All checks must be green: HACS validation, JavaScript syntax, Smoke test, Third-party URL scan, CodeQL.
-- Agents never merge, tag, release or push to `main`; the maintainer does.
-- Pin workflow actions to full commit SHAs with a version comment.
+- All checks must be green before the maintainer merges.
 
 ## Releases
 
@@ -100,6 +111,7 @@ The card optionally loads a Google Font (`fonts.googleapis.com`, which uses `fon
 # Validate
 node --check dist/glass-light-card.js
 node test/smoke.js
+node scripts/external-urls.mjs
 
 # Release
 git tag v1.0.3
