@@ -6,9 +6,9 @@
 
 - [ ] `node --check dist/glass-light-card.js` passes
 - [ ] `node test/smoke.js` passes (or the test is updated if behavior intentionally changed)
-- [ ] `.github/workflows/validate.yml` is green (HACS validation + syntax + smoke test)
+- [ ] `node scripts/external-urls.mjs` passes
+- [ ] All checks are green: HACS validation, JavaScript syntax, Smoke test, Third-party URL scan, CodeQL
 - [ ] `README.md` / `hacs.json` updated if the card's config or metadata changed
-- [ ] If this PR changes behavior that users see, the release is tagged accordingly (`vX.Y.Z`)
 
 ## How was this tested?
 
