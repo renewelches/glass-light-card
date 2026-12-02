@@ -1,0 +1,101 @@
+# AGENTS.md — Guide for AI agents
+
+This file tells coding agents (including the one that wrote it) how to work safely and consistently on the Glass Light Card project.
+
+## Project shape
+
+- **Single-file card**: `dist/glass-light-card.js` is the entire product. There is no build step and no transpilation.
+- **HACS plugin**: users install the card via HACS or by copying `dist/glass-light-card.js` to `config/www/`.
+- **Test**: `test/smoke.js` runs a mocked DOM/Home Assistant smoke test in Node.js.
+- **Metadata**: `hacs.json`, `README.md`, `LICENSE`.
+- **Workflows**: `.github/workflows/validate.yml` (PR/push gate) and `.github/workflows/release.yml` (tag-triggered release).
+
+## What to change
+
+- **Always edit only `dist/glass-light-card.js`** for code changes.
+- **Always keep the file IIFE-style ES5-ish JavaScript** so it works in Home Assistant's browser targets without a build. Avoid ES6+ syntax the card doesn't already use.
+- **Update `README.md`** if config options, supported entities, or installation steps change.
+- **Update `hacs.json`** only if the minimum Home Assistant version or card metadata changes.
+- **Add/update `test/smoke.js`** if you add or change user-facing behavior that can be checked in a headless mock.
+
+## What never to do
+
+- Do not add a build step (Rollup, Vite, Webpack, TypeScript, etc.). The project intentionally ships a single hand-edited JavaScript file.
+- Do not add `package.json` or npm dependencies unless there is a very clear reason — this card has zero runtime dependencies.
+- Do not commit a broken `dist/glass-light-card.js`.
+- Do not bump version numbers inside `dist/`. Versions only exist in Git tags (`vX.Y.Z`).
+- Do not ignore CI failures or suggest merging with a red check.
+
+## Before committing any code change
+
+Run these locally and make sure both pass:
+
+```bash
+node --check dist/glass-light-card.js
+node test/smoke.js
+```
+
+If either fails, fix the code before committing. Do not add `--no-verify` or bypass checks.
+
+## Commit style
+
+- Imperative, short subject line (~72 chars), no trailing period.
+- Body explains *why*, not *what*.
+- Include the version in parentheses only when the commit itself is the release bump reason, e.g. `Fill grid slot in collapsed state (v1.0.2)`.
+- One logical change per commit.
+
+## Pull requests
+
+- Branch from `main`, one PR per change.
+- Fill in `.github/pull_request_template.md`.
+- Ensure `.github/workflows/validate.yml` is green (HACS, syntax, smoke test).
+- Do not merge without maintainer review and green CI.
+
+## Releases
+
+Releases are fully automated and tag-driven:
+
+1. Merge work to `main`.
+2. Tag with semver and push: `git tag v1.0.3 && git push origin v1.0.3`.
+3. `.github/workflows/release.yml` validates and publishes the GitHub release with `dist/glass-light-card.js` + `LICENSE` attached.
+4. HACS discovers the new release from the tag automatically.
+
+Never create a GitHub release manually — always push a `v*.*.*` tag.
+
+## Testing changes
+
+- `node --check dist/glass-light-card.js` catches syntax errors.
+- `node test/smoke.js` exercises rendering, config handling, toggle calls, expand/collapse, and feature flags.
+- The only fully authoritative test is a real Home Assistant dashboard. After passing local checks, mention that the user should verify in HA.
+
+## Style and patterns
+
+- Keep the existing visual language: liquid glass (`glass` class), rounded corners, soft glows, `Space Grotesk` font by default.
+- CSS lives in a single string inside the JavaScript file (`var CSS = ...`).
+- Use `id="..."` + `this._$('...')` for DOM references.
+- Event handlers attached in `_build()` should call `e.stopPropagation()` when appropriate and dispatch haptic events.
+- Use the helper functions already in the file (`esc`, `num`, `st`, `clamp`, `rgb`, etc.).
+
+## External resources
+
+The card optionally loads a Google Font (`fonts.googleapis.com`) and uses `fonts.gstatic.com` indirectly. If you add or change any external URL, also update the allowlist in the calendar-card repo's `scripts/external-urls.mjs` pattern (currently not mirrored here). When in doubt, avoid adding external URLs.
+
+## Common pitfalls
+
+- **Height/width layout bugs**: percentage heights only resolve if the entire chain (`:host`, `.glass`, `.pc`) has explicit heights. See commit `f70b05a` for the fix pattern.
+- **HACS validation**: the repository must have topics set and a description; `README.md` should contain images (badges count).
+- **Re-running workflows**: after fixing repo settings (e.g. topics), a failed HACS job can be re-run from the Actions tab; no code push is needed.
+
+## Useful commands
+
+```bash
+# Validate
+node --check dist/glass-light-card.js
+node test/smoke.js
+
+# Release
+git tag v1.0.3
+git push origin v1.0.3
+```
+
+When in doubt, mirror the conventions of the sibling project `renewelches/glass-calendar-card`.
