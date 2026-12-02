@@ -8,15 +8,21 @@ This file tells coding agents (including the one that wrote it) how to work safe
 - **HACS plugin**: users install the card via HACS or by copying `dist/glass-light-card.js` to `config/www/`.
 - **Test**: `test/smoke.js` runs a mocked DOM/Home Assistant smoke test in Node.js.
 - **Metadata**: `hacs.json`, `README.md`, `LICENSE`.
-- **Workflows**: `.github/workflows/validate.yml` (PR/push gate) and `.github/workflows/release.yml` (tag-triggered release).
+- **Workflows**: `validate.yml` and `security.yml` (PR and `main` gates) and `release.yml` (tag-triggered release), all in `.github/workflows/`.
 
 ## What to change
 
 - **Always edit only `dist/glass-light-card.js`** for code changes.
-- **Always keep the file IIFE-style ES5-ish JavaScript** so it works in Home Assistant's browser targets without a build. Avoid ES6+ syntax the card doesn't already use.
+- **Keep the file a single IIFE** and follow the code style below.
 - **Update `README.md`** if config options, supported entities, or installation steps change.
 - **Update `hacs.json`** only if the minimum Home Assistant version or card metadata changes.
 - **Add/update `test/smoke.js`** if you add or change user-facing behavior that can be checked in a headless mock.
+
+## Code style
+
+Plain browser JavaScript that runs without transpiling: ES2015 `class` for the
+custom elements, `var` and `function` everywhere else. No `let`/`const`, arrow
+functions or imports. Escape everything that goes into `innerHTML` (use `esc()`).
 
 ## What never to do
 
@@ -28,14 +34,15 @@ This file tells coding agents (including the one that wrote it) how to work safe
 
 ## Before committing any code change
 
-Run these locally and make sure both pass:
+Run these locally and make sure all pass:
 
 ```bash
 node --check dist/glass-light-card.js
 node test/smoke.js
+node scripts/external-urls.mjs
 ```
 
-If either fails, fix the code before committing. Do not add `--no-verify` or bypass checks.
+If any fails, fix the code before committing. Do not add `--no-verify` or bypass checks.
 
 ## Commit style
 
@@ -44,23 +51,36 @@ If either fails, fix the code before committing. Do not add `--no-verify` or byp
 - Include the version in parentheses only when the commit itself is the release bump reason, e.g. `Fill grid slot in collapsed state (v1.0.2)`.
 - One logical change per commit.
 
+## CI
+
+- `Validate`: HACS validation, JavaScript syntax, Smoke test.
+- `Security`: Third-party URL scan, CodeQL.
+- `Release`: tag-triggered checks and publish.
+- Actions are pinned to full commit SHAs with a version comment; Dependabot updates them weekly.
+  All workflows use the same Node LTS version.
+
+## Git workflow
+
+- Never push to `main`. Work on a branch and open a pull request.
+- Agents never merge, tag or release; the maintainer does.
+
 ## Pull requests
 
 - Branch from `main`, one PR per change.
 - Fill in `.github/pull_request_template.md`.
-- Ensure `.github/workflows/validate.yml` is green (HACS, syntax, smoke test).
-- Do not merge without maintainer review and green CI.
+- All checks must be green before the maintainer merges.
 
 ## Releases
 
-Releases are fully automated and tag-driven:
+Releases are **tag-driven**, not manual, and only the maintainer makes them:
 
-1. Merge work to `main`.
-2. Tag with semver and push: `git tag v1.0.3 && git push origin v1.0.3`.
-3. `.github/workflows/release.yml` validates and publishes the GitHub release with `dist/glass-light-card.js` + `LICENSE` attached.
-4. HACS discovers the new release from the tag automatically.
+1. Merge the work through a pull request. Versions exist only in tags; do not add a version
+   number to `dist/`.
+2. After the merge, the maintainer pushes the tag: `git tag vX.Y.Z && git push origin vX.Y.Z`.
+3. The `Release` workflow runs the checks (syntax, smoke test, HACS validation) and publishes a
+   GitHub release with `dist/glass-light-card.js` + `LICENSE`. HACS picks up the new tag.
 
-Never create a GitHub release manually — always push a `v*.*.*` tag.
+`main` is release-ready at all times.
 
 ## Testing changes
 
@@ -78,7 +98,7 @@ Never create a GitHub release manually — always push a `v*.*.*` tag.
 
 ## External resources
 
-The card optionally loads a Google Font (`fonts.googleapis.com`) and uses `fonts.gstatic.com` indirectly. If you add or change any external URL, also update the allowlist in the calendar-card repo's `scripts/external-urls.mjs` pattern (currently not mirrored here). When in doubt, avoid adding external URLs.
+The card optionally loads a Google Font (`fonts.googleapis.com`, which uses `fonts.gstatic.com`). `scripts/external-urls.mjs` fails CI on any origin not in its allowlist. Only extend the allowlist with the maintainer's approval. The script is shared with `renewelches/glass-calendar-card`; only the allowlist is repo-specific.
 
 ## Common pitfalls
 
@@ -92,10 +112,7 @@ The card optionally loads a Google Font (`fonts.googleapis.com`) and uses `fonts
 # Validate
 node --check dist/glass-light-card.js
 node test/smoke.js
-
-# Release
-git tag v1.0.3
-git push origin v1.0.3
+node scripts/external-urls.mjs
 ```
 
 When in doubt, mirror the conventions of the sibling project `renewelches/glass-calendar-card`.
