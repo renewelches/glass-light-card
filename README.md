@@ -32,6 +32,12 @@ type: module
 
 ## Usage
 
+Add the card from the dashboard's **Add card** picker (search for **Glass Light
+Card**) and configure it in the visual editor. `exclude` and `colors` are only
+available in YAML; the editor keeps them as they are.
+
+Or write the YAML yourself:
+
 ```yaml
 type: custom:glass-light-card
 entity: light.living_room

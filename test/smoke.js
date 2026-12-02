@@ -92,7 +92,7 @@ global.ResizeObserver = class { observe() {} disconnect() {} };
 global.requestAnimationFrame = (f) => setTimeout(f, 0);
 global.window = globalThis;
 global.document = {
-  createElement: (t) => new FakeEl(t),
+  createElement: (t) => (defined[t] ? new defined[t]() : new FakeEl(t)),
   querySelector: () => null,
   head: new FakeEl('head'),
 };
@@ -189,6 +189,45 @@ function makeCard(attrs, cfg) {
   card.setConfig({ entity: 'light.does_not_exist', show_temperature: false, show_colors: false, show_members: false });
   card.hass = { states: {}, callService() {} };
   check('missing entity renders the not-found message', card.shadowRoot.innerHTML.includes('Entity not found'));
+}
+
+// ---- config errors ----
+{
+  const throwsFor = (cfg) => {
+    try { new Card().setConfig(cfg); } catch (e) { return e.message === 'entity is required'; }
+    return false;
+  };
+  check('setConfig throws without a config', throwsFor(undefined));
+  check('setConfig throws without an entity', throwsFor({}));
+  check('setConfig throws on an empty entity', throwsFor({ entity: '' }));
+}
+
+// ---- card picker ----
+{
+  const entry = (window.customCards || []).find((c) => c.type === 'glass-light-card');
+  check('registers in window.customCards', entry && entry.name === 'Glass Light Card' && entry.preview === true);
+  check('getStubConfig picks a light', Card.getStubConfig({ states: { 'switch.a': {}, 'light.b': {} } }).entity === 'light.b');
+}
+
+// ---- visual editor ----
+{
+  const editor = Card.getConfigElement();
+  const events = [];
+  editor.addEventListener('config-changed', (e) => events.push(e));
+  editor.setConfig({ type: 'custom:glass-light-card', entity: 'light.a', exclude: ['light.x'] });
+  editor.hass = { states: { 'light.a': { attributes: { friendly_name: '<A>' } }, 'light.b': { attributes: {} }, 'switch.c': { attributes: {} } } };
+  const $ = (k) => editor.shadowRoot.getElementById('f_' + k);
+  const change = (k, prop, value) => { $(k)[prop] = value; $(k).dispatchEvent({ type: 'change' }); return events[events.length - 1].detail.config; };
+  check('getConfigElement returns the editor', editor instanceof defined['glass-light-card-editor']);
+  check('editor lists only lights, escaped', $('entity').innerHTML.includes('light.b') && !$('entity').innerHTML.includes('switch.c') && $('entity').innerHTML.includes('&lt;A&gt;'));
+  check('editor shows defaults', $('show_colors').checked === true && $('default_expanded').checked === false);
+  let cfg = change('entity', 'value', 'light.b');
+  check('editor keeps type and YAML-only keys', cfg.entity === 'light.b' && cfg.type === 'custom:glass-light-card' && cfg.exclude[0] === 'light.x');
+  check('config-changed bubbles out of the shadow DOM', events[0].bubbles === true && events[0].composed === true);
+  check('editor stores a non-default option', change('show_colors', 'checked', false).show_colors === false);
+  check('editor drops an option set back to default', !('show_colors' in change('show_colors', 'checked', true)));
+  check('editor stores numbers as numbers', change('border_radius', 'value', '12').border_radius === 12);
+  check('editor drops an emptied field', !('border_radius' in change('border_radius', 'value', '')));
 }
 
 const failed = results.filter(([, ok]) => !ok).length;

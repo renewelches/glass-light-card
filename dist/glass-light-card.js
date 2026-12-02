@@ -182,7 +182,104 @@
     font: 'space_grotesk', font_family: ''
   };
 
+  /* visual editor: native controls only, since ha-* elements are not a stable API */
+
+  var FIELDS = [
+    { key: 'entity', label: 'Entity', type: 'select' },
+    { key: 'name', label: 'Name', type: 'text' },
+    { key: 'icon', label: 'Icon (e.g. mdi:lightbulb)', type: 'text' },
+    { key: 'show_temperature', label: 'Show white temperature', type: 'checkbox' },
+    { key: 'show_colors', label: 'Show colors', type: 'checkbox' },
+    { key: 'show_members', label: 'Show group members', type: 'checkbox' },
+    { key: 'default_expanded', label: 'Expanded by default', type: 'checkbox' },
+    { key: 'glass', label: 'Glass style', type: 'checkbox' },
+    { key: 'border_radius', label: 'Border radius (px)', type: 'number' },
+    { key: 'min_height', label: 'Minimum height (px)', type: 'number' },
+    { key: 'text_color', label: 'Text color (#rrggbb)', type: 'text' },
+    { key: 'font', label: 'Font', type: 'select' },
+    { key: 'font_family', label: 'Custom font family', type: 'text' }
+  ];
+  var FONTS = ['space_grotesk', 'theme', 'custom'];
+  var EDITOR_CSS =
+    ':host{display:block}label{display:flex;flex-direction:column;gap:4px;margin:0 0 12px;font-size:14px;color:var(--primary-text-color)}' +
+    'label.check{flex-direction:row;align-items:center;gap:8px}' +
+    'input:not([type=checkbox]),select{box-sizing:border-box;width:100%;padding:8px;font:inherit;color:var(--primary-text-color);' +
+    '  background:var(--card-background-color);border:1px solid var(--divider-color);border-radius:6px}';
+
+  function options(values, selected) {
+    return values.map(function (v) {
+      return '<option value="' + esc(v.value) + '"' + (v.value === selected ? ' selected' : '') + '>' + esc(v.label) + '</option>';
+    }).join('');
+  }
+
+  class GlassLightCardEditor extends HTMLElement {
+    constructor() { super(); this.attachShadow({ mode: 'open' }); }
+    setConfig(c) {
+      this._config = Object.assign({}, c);
+      if (!this._built) this._build();
+      this._sync();
+    }
+    set hass(h) {
+      this._hass = h;
+      if (this._built) this._syncEntities();
+    }
+    _$(id) { return this.shadowRoot.getElementById(id); }
+    _build() {
+      var self = this;
+      this.shadowRoot.innerHTML = '<style>' + EDITOR_CSS + '</style>' + FIELDS.map(function (f) {
+        var id = 'f_' + f.key;
+        if (f.type === 'checkbox') return '<label class="check"><input type="checkbox" id="' + id + '"><span>' + f.label + '</span></label>';
+        return '<label><span>' + f.label + '</span>' +
+          (f.type === 'select' ? '<select id="' + id + '"></select>' : '<input type="' + f.type + '" id="' + id + '">') + '</label>';
+      }).join('');
+      FIELDS.forEach(function (f) {
+        var el = self._$('f_' + f.key);
+        el.addEventListener('change', function () { self._changed(f, el); });
+      });
+      this._built = true;
+    }
+    _syncEntities() {
+      var states = (this._hass && this._hass.states) || {};
+      var current = (this._config && this._config.entity) || '';
+      var list = Object.keys(states).filter(function (e) { return e.indexOf('light.') === 0; }).sort();
+      if (list.indexOf(current) < 0) list.unshift(current);
+      var items = list.map(function (e) {
+        var name = ((states[e] || {}).attributes || {}).friendly_name;
+        return { value: e, label: !e ? 'Select a light' : name ? name + ' (' + e + ')' : e };
+      });
+      // hass changes constantly; only redraw when the list itself changed
+      var html = options(items, current);
+      if (html === this._entityHtml) return;
+      this._entityHtml = html;
+      this._$('f_entity').innerHTML = html;
+      this._$('f_entity').value = current;
+    }
+    _sync() {
+      var self = this, c = this._config;
+      this._syncEntities();
+      this._$('f_font').innerHTML = options(FONTS.map(function (v) { return { value: v, label: v }; }), c.font || DEF.font);
+      FIELDS.forEach(function (f) {
+        var el = self._$('f_' + f.key);
+        var v = c[f.key] === undefined || c[f.key] === null ? DEF[f.key] : c[f.key];
+        if (f.type === 'checkbox') el.checked = v !== false;
+        else el.value = v === null ? '' : String(v);
+      });
+    }
+    _changed(f, el) {
+      var config = Object.assign({}, this._config);
+      var v = f.type === 'checkbox' ? !!el.checked : f.type === 'number' ? num(el.value) : String(el.value).trim();
+      if (v === '' || v === null || v === DEF[f.key]) delete config[f.key];
+      else config[f.key] = v;
+      this._config = config;
+      this.dispatchEvent(new CustomEvent('config-changed', { bubbles: true, composed: true, detail: { config: config } }));
+    }
+  }
+  if (!customElements.get('glass-light-card-editor')) customElements.define('glass-light-card-editor', GlassLightCardEditor);
+
+  /* card */
+
   class GlassLightCard extends HTMLElement {
+    static getConfigElement() { return document.createElement('glass-light-card-editor'); }
     static getStubConfig(hass) {
       var ids = Object.keys((hass && hass.states) || {});
       return { entity: ids.filter(function (e) { return e.indexOf('light.') === 0; })[0] || '' };
@@ -330,4 +427,12 @@
     }
   }
   customElements.define('glass-light-card', GlassLightCard);
+  window.customCards = window.customCards || [];
+  window.customCards.push({
+    type: 'glass-light-card',
+    name: 'Glass Light Card',
+    description: 'Compact liquid glass light card with a big toggle button.',
+    preview: true,
+    documentationURL: 'https://github.com/renewelches/glass-light-card'
+  });
 })();
